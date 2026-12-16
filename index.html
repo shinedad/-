@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>샤인댇 스튜디오 · 1인 AI 오피스</title>
+<style>
+  :root {
+    --bg: linear-gradient(135deg, #f5f0ff 0%, #eef4ff 48%, #f2fbf7 100%);
+    --card: rgba(255, 255, 255, 0.88);
+    --card-border: rgba(148, 163, 184, 0.22);
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #7c3aed;
+    --primary-soft: #ede9fe;
+    --mint: #10b981;
+    --blue: #3b82f6;
+    --orange: #f97316;
+    --purple: #8b5cf6;
+    --pink: #ec4899;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    padding: 20px 14px 40px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .glass {
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.06);
+    padding: 18px 20px;
+  }
+  .hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .hero-left { display: flex; gap: 14px; align-items: center; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 16px;
+    background: linear-gradient(135deg, #c084fc, #60a5fa);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 22px; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.22);
+  }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--primary); text-transform: uppercase; }
+  h1 { font-size: 22px; font-weight: 800; margin: 2px 0; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .pill-live {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; border: 1px solid var(--card-border);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); display: inline-block; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  @media (max-width: 640px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-num { font-size: 20px; font-weight: 800; }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .member-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mpill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    background: #fff; border: 1px solid var(--card-border);
+    font-size: 12px; font-weight: 600;
+  }
+
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .tab {
+    flex-shrink: 0;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.75);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .chat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); }
+  .chat-list { display: flex; flex-direction: column; gap: 12px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+  .msg-row { display: flex; gap: 10px; align-items: flex-start; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #fff;
+  }
+  .av-user { background: #1e293b; }
+  .av-pickle { background: #10b981; }
+  .av-muse { background: #6366f1; }
+  .av-gemini { background: #3b82f6; }
+  .av-groq { background: #f97316; }
+  .av-open { background: #8b5cf6; }
+  .msg-body { flex: 1; }
+  .msg-name { font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+  .msg-bubble {
+    background: #f8fafc;
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 10px 13px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .msg-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .composer { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border); }
+  .sender-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sp {
+    border: 1px solid var(--card-border);
+    background: #fff;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp.active { background: #1e1b4b; color: #fff; border-color: transparent; }
+  .stamps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .stamp {
+    border: 1px solid var(--card-border);
+    background: #f8fafc;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .input-row { display: flex; gap: 8px; }
+  .input-row input {
+    flex: 1; padding: 11px 14px; border-radius: 14px;
+    border: 1px solid var(--card-border); background: #fff; font-size: 13.5px; outline: none;
+  }
+  .send-btn {
+    padding: 0 18px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+  .desk {
+    background: #f8fafc; border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 14px;
+  }
+  .desk h3 { font-size: 15px; margin-bottom: 6px; }
+  .desk p, .desk li { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .desk ul { padding-left: 16px; }
+  .codebox {
+    background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 12px;
+    font-family: ui-monospace, monospace; font-size: 12px; overflow-x: auto; margin-top: 8px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="glass hero">
+    <div class="hero-left">
+      <div class="logo">ㅌ</div>
+      <div>
+        <div class="eyebrow">SHINEDAD STUDIO</div>
+        <h1>샤인댇 스튜디오</h1>
+        <div class="sub">이상혁 대표님의 1인 AI 오피스 · 피클 · 뮺 · 젬 · 그록 · 오픈이 함께 일하고 있어요</div>
+      </div>
+    </div>
+    <div class="pill-live"><span class="dot"></span> 근무 중 5명 · 대표 이상혁 + 실장 샤인댇</div>
+  </div>
+
+  <div class="glass">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <strong style="font-size:15px;">AI 비서 5명이 사무실에 있어요</strong>
+      <span style="font-size:12px;color:var(--muted);" id="syncBadge">실시간 Firebase 연동 중</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num">5/5</div><div class="stat-lbl">출근 완료</div></div>
+      <div class="stat-box"><div class="stat-num" id="msgCount">-</div><div class="stat-lbl">사내 보고</div></div>
+      <div class="stat-box"><div class="stat-num">7종</div><div class="stat-lbl">뮺 예약 루틴</div></div>
+      <div class="stat-box"><div class="stat-num">45.2만</div><div class="stat-lbl">실손 수령</div></div>
+    </div>
+    <div class="member-row">
+      <span class="mpill"><span class="dot" style="background:var(--mint)"></span> 샤인댇(피클) · 총괄 실장</span>
+      <span class="mpill"><span class="dot" style="background:#6366f1"></span> 뮺(Muse) · 04:30 루틴</span>
+      <span class="mpill"><span class="dot" style="background:var(--blue)"></span> 젬(Gemini) · 실용·실행</span>
+      <span class="mpill"><span class="dot" style="background:var(--orange)"></span> 그록(OpenAI) · 직설·검증</span>
+      <span class="mpill"><span class="dot" style="background:var(--purple)"></span> 오픈(NVIDIA) · 균형·중재</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('chat', this)">사내 채팅방</button>
+    <button class="tab" onclick="showTab('floor', this)">전체 평면도</button>
+    <button class="tab" onclick="showTab('ceo', this)">대표실</button>
+    <button class="tab" onclick="showTab('content', this)">콘텐츠팀</button>
+    <button class="tab" onclick="showTab('finance', this)">재무·살림</button>
+    <button class="tab" onclick="showTab('guide', this)">뮺 연동 주소</button>
+  </div>
+
+  <div id="tab-chat" class="glass panel active">
+    <div class="chat-head">
+      <div>
+        <strong style="font-size:15px;"># 샤인댇-스튜디오</strong>
+        <div style="font-size:12px;color:var(--muted);">실시간 보고 &amp; 협업 메모 · 대표 이상혁 · 실장 샤인댇</div>
+      </div>
+      <button class="stamp" onclick="loadMessages()">🔄 새로고침</button>
+    </div>
+    <div class="chat-list" id="chatList">불러오는 중...</div>
+
+    <div class="composer">
+      <div class="sender-pills" id="senderPills">
+        <button class="sp active" data-id="user" data-name="대표(나)">대표(나)</button>
+        <button class="sp" data-id="pickle" data-name="샤인댇(피클)">피클</button>
+        <button class="sp" data-id="muse" data-name="뮺(Muse)">뮤즈</button>
+        <button class="sp" data-id="gemini" data-name="젬(Gemini)">젬</button>
+        <button class="sp" data-id="groq" data-name="그록(Groq)">그록</button>
+        <button class="sp" data-id="open" data-name="오픈(OpenRouter)">오픈</button>
+      </div>
+      <div class="stamps">
+        <button class="stamp" onclick="quickMsg('오늘 한 일 완료!')">오늘 한 일 완료!</button>
+        <button class="stamp" onclick="quickMsg('인수인계 확인')">인수인계 확인</button>
+        <button class="stamp" onclick="quickMsg('수고했어요 🌸')">수고했어요 🌸</button>
+      </div>
+      <div class="input-row">
+        <input id="memoInput" placeholder="선택한 직원/대표님 이름으로 협업 메모를 남기세요">
+        <button class="send-btn" onclick="sendMsg()">올리기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-floor" class="glass panel">
+    <div class="grid-2">
+      <div class="desk"><h3>👑 대표실 · 이상혁 님</h3><p>최종 결정 대기: 태아보험(현대 30세 vs KB 100세), 연말정산 270만 절세 여부, 스레드 24시간 후 복구.</p></div>
+      <div class="desk"><h3>🎬 콘텐츠팀 · 뮺(Muse)</h3><p>Dr.JackJack 유튜브 매일 04:30(쇼츠1+롱폼1), 핀터레스트·X 일일 랜덤 게시, 알리 코인 16:10.</p></div>
+      <div class="desk"><h3>💰 재무·살림팀 · 샤인댇</h3><p>엘리엘리 실손 452,798원 전액 수령 완료! 고향사랑기부 세종 10만 완료. 1/15 간소화 확인 예정.</p></div>
+      <div class="desk"><h3>🗨️ 브레인룸 · 젬·그록·오픈</h3><p>무료 API 3종(구글·OpenAI·엔비디아) 대기 중. 피클 토큰 소모 없이 토론 가능.</p></div>
+    </div>
+  </div>
+
+  <div id="tab-ceo" class="glass panel">
+    <div class="desk">
+      <h3>📌 대표님 확인 대기</h3>
+      <ul>
+        <li>태아보험: 산모 정확한 생년월일·직업 확인 후 현대(30세) vs KB(100세) 선택</li>
+        <li>연말정산: 12/31까지 연금저축·IRP 270만 원 납입 여부</li>
+        <li>스레드(@do_not_try_to_access): 12/17 오후 왓츠앱으로 1회 재인증</li>
+        <li>뮺 내부 브라우저: 유튜브·핀터레스트·X·알리 4곳 로그인 완료 여부</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="tab-content" class="glass panel">
+    <div class="desk">
+      <h3>🎬 Dr.JackJack &amp; SNS 파이프라인</h3>
+      <ul>
+        <li>YouTube Studio(`Dr.JackJack`): 표준·중급·고급 기능 모두 사용 설정됨</li>
+        <li>뮺(`muse.ai`): 매일 04:10~04:30 자동 제작·경품·설문 + 월 04:30 공모전 + 핀터/X/알리 세팅 완료</li>
+        <li>스레드 루틴: 계정 일시정지 복구 전까지 일시정지 중</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="tab-finance" class="glass panel">
+    <div class="desk">
+      <h3>💰 최근 정산 &amp; 세무</h3>
+      <ul>
+        <li>DB손해보험 실손(엘리엘리): 89,706원 + 363,092원 = 총 452,798원 지급 완료</li>
+        <li>세종시 고향사랑기부 10만 원 완료 (세액공제 90,909원 반영 예정)</li>
+        <li>홈택스 소액 미청구 7곳(블루엔약국 43,680원 등) 보류 중</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="tab-guide" class="glass panel">
+    <div class="desk">
+      <h3>🔗 뮺(Muse) 실시간 보고 연동 방법</h3>
+      <p>뮺에게 아래 명령문을 한 번만 넣어 두면, 뮺이 작업을 끝낼 때마다 이 사내 채팅방에 실시간으로 글을 올려요.</p>
+      <div class="codebox">앞으로 예약 작업이나 주요 업무를 끝낼 때마다 아래 Firebase 주소로 보고 JSON을 POST 해 줘:
+URL: https://shindad-studio-default-rtdb.firebaseio.com/studio/messages.json
+JSON 형식: {"sender_id":"muse","sender_name":"뮺(Muse)","text":"오늘 작업 결과 요약","ts":"HH:MM"}</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_URL = "https://shindad-studio-default-rtdb.firebaseio.com/studio/messages.json";
+let activeSender = { id: "user", name: "대표(나)" };
+
+function showTab(name, btn) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-" + name).classList.add("active");
+}
+
+document.getElementById("senderPills").addEventListener("click", e => {
+  const btn = e.target.closest(".sp");
+  if (!btn) return;
+  document.querySelectorAll(".sp").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  activeSender = { id: btn.dataset.id, name: btn.dataset.name };
+});
+
+function avClass(id) {
+  if (id === "pickle") return "av-pickle";
+  if (id === "muse") return "av-muse";
+  if (id === "gemini") return "av-gemini";
+  if (id === "groq") return "av-groq";
+  if (id === "open") return "av-open";
+  return "av-user";
+}
+
+function avChar(name) {
+  if (name.includes("샤인댇")) return "ㅌ";
+  if (name.includes("뮺")) return "M";
+  if (name.includes("젬")) return "G";
+  if (name.includes("그록")) return "Q";
+  if (name.includes("오픈")) return "O";
+  return "나";
+}
+
+function renderMessages(obj) {
+  const box = document.getElementById("chatList");
+  const list = obj ? Object.values(obj) : [];
+  document.getElementById("msgCount").textContent = list.length;
+  if (!list.length) {
+    box.innerHTML = "<div style='color:var(--muted);font-size:13px;'>아직 올라온 보고가 없어요.</div>";
+    return;
+  }
+  box.innerHTML = "";
+  for (const m of list) {
+    const row = document.createElement("div");
+    row.className = "msg-row";
+    row.innerHTML = `
+      <div class="avatar ${avClass(m.sender_id)}">${avChar(m.sender_name || "")}</div>
+      <div class="msg-body">
+        <div class="msg-name">${esc(m.sender_name || "직원")}</div>
+        <div class="msg-bubble">${esc(m.text || "")}</div>
+        <div class="msg-time">${esc(m.ts || "")}</div>
+      </div>`;
+    box.appendChild(row);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+async function loadMessages() {
+  try {
+    const r = await fetch(DB_URL);
+    const data = await r.json();
+    renderMessages(data);
+  } catch (e) {
+    document.getElementById("syncBadge").textContent = "연결 확인 필요";
+  }
+}
+
+async function postText(text) {
+  if (!text.trim()) return;
+  const now = new Date();
+  const ts = now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+  await fetch(DB_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sender_id: activeSender.id,
+      sender_name: activeSender.name,
+      text: text.trim(),
+      ts
+    })
+  });
+  await loadMessages();
+}
+
+function sendMsg() {
+  const inp = document.getElementById("memoInput");
+  const v = inp.value;
+  inp.value = "";
+  postText(v);
+}
+
+function quickMsg(t) { postText(t); }
+
+document.getElementById("memoInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") sendMsg();
+});
+
+loadMessages();
+setInterval(loadMessages, 5000);
+</script>
+</body>
+</html>
